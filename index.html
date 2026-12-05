@@ -8,111 +8,103 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-    <div class="app-container">
-        <!-- MENU LATERAL ESQUERDO -->
-        <aside class="sidebar">
-            <div class="logo">
-                <h1>🎬 CineVerse</h1>
-                <p>Seu catálogo particular</p>
-            </div>
+    <header>
+        <h1>🎬 CineVerse</h1>
+        <p>Seu catálogo particular de filmes e séries</p>
+    </header>
 
-            <div class="secao-sidebar">
-                <h3>Perfis</h3>
-                <div id="lista-abas" class="abas-container">
-                    <!-- As abas serão geradas pelo JavaScript -->
-                </div>
-                <button class="btn-add-perfil" onclick="criarNovoPerfil()">+ Criar Nova Aba</button>
-            </div>
+    <!-- Abas de Perfis (Topo) -->
+    <nav class="abas-usuarios">
+        <div id="lista-abas" class="abas-container">
+            <!-- As abas serão geradas pelo JavaScript -->
+        </div>
+        <button class="btn-criar-aba" onclick="criarNovoPerfil()" title="Criar nova aba">+</button>
+    </nav>
 
-            <div class="secao-sidebar">
-                <h3>Filtrar Catálogo</h3>
-                <div class="filtros-status">
-                    <button class="btn-status ativo" onclick="mudarStatus('Todos', this)">📚 Todos</button>
-                    <button class="btn-status" onclick="mudarStatus('Quero assistir', this)">⏳ Quero Assistir</button>
-                    <button class="btn-status" onclick="mudarStatus('Assistido', this)">✅ Assistidos</button>
-                </div>
-            </div>
-        </aside>
-
-        <!-- CONTEÚDO PRINCIPAL -->
-        <main class="main-content">
-            <!-- Área de Busca -->
-            <section class="add-form search-section">
-                <h2>🍿 Descubra e Escolha</h2>
-                <p class="subtitle">Navegue por gêneros ou pesquise pelo nome:</p>
-                
-                <input type="text" id="stremio-search" placeholder="Pesquisar filme ou série...">
-                
-                <div id="filtros-generos" class="filtros-container">
-                    <button class="btn-filtro ativo" onclick="carregarPorGenero('movie', 'top', this)">🔥 Populares</button>
-                    <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Action', this)">💥 Ação</button>
-                    <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Comedy', this)">😂 Comédia</button>
-                    <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Horror', this)">👻 Terror</button>
-                    <button class="btn-filtro" onclick="carregarPorGenero('series', 'top', this)">📺 Séries</button>
-                </div>
-
-                <div id="stremio-resultados" class="grid-container"></div>
-                
-                <div style="text-align: center; margin-top: 20px;">
-                    <button id="btn-carregar-mais" class="btn-load-more" onclick="carregarMais()">Carregar Mais</button>
-                </div>
-            </section>
-
-            <!-- Formulário de Cadastro -->
-            <section class="add-form">
-                <h2>Adicionar Título ao Catálogo</h2>
-                <form id="movie-form">
-                    <input type="hidden" id="capa_url">
-                    
-                    <div class="form-row">
-                        <input type="text" id="titulo" placeholder="Nome do filme/série" required>
-                        <input type="text" id="genero" placeholder="Gênero" required>
-                        <input type="number" id="ano" placeholder="Ano" required>
-                    </div>
-                    
-                    <div class="form-row">
-                        <select id="tipo">
-                            <option value="Filme">Filme</option>
-                            <option value="Série">Série</option>
-                        </select>
-                        <select id="adicionado_por">
-                            <!-- Preenchido via JS -->
-                        </select>
-                        <select id="status">
-                            <option value="Quero assistir">Quero assistir</option>
-                            <option value="Assistido">Já assisti (Assistido)</option>
-                        </select>
-                    </div>
-
-                    <div class="form-row">
-                        <select id="assistido_por">
-                            <option value="Ninguém">Quem assistiu? (Se aplicável)</option>
-                            <!-- Preenchido via JS -->
-                        </select>
-                        <select id="indicar_para">
-                            <option value="Ninguém">Indicar para alguém?</option>
-                            <!-- Preenchido via JS -->
-                        </select>
-                        <input type="number" id="nota" placeholder="Nota (0 a 10)" min="0" max="10">
-                    </div>
-
-                    <div class="form-row">
-                        <input type="text" id="comentario" placeholder="Comentário (opcional)" style="flex: 1;">
-                        <button type="submit">Adicionar ao Catálogo</button>
-                    </div>
-                </form>
-            </section>
-
-            <!-- Catálogo -->
-            <section id="catalogo">
-                <div class="catalogo-header">
-                    <h2 id="titulo-catalogo">Meu Catálogo</h2>
-                    <button id="btn-aleatorio" class="btn-random">🎲 Sortear para assistir</button>
-                </div>
-                <div id="lista-filmes" class="grid-container"></div>
-            </section>
-        </main>
+    <!-- Filtros de Status (Abaixo das abas) -->
+    <div class="filtros-status-topo">
+        <button class="btn-status ativo" onclick="mudarStatus('Todos', this)">📚 Todos</button>
+        <button class="btn-status" onclick="mudarStatus('Quero assistir', this)">⏳ Quero Assistir</button>
+        <button class="btn-status" onclick="mudarStatus('Assistido', this)">✅ Assistidos</button>
     </div>
+
+    <main>
+        <!-- Área de Busca -->
+        <section class="add-form search-section">
+            <h2>🍿 Descubra e Escolha</h2>
+            <p class="subtitle">Navegue por gêneros ou pesquise pelo nome:</p>
+            
+            <input type="text" id="stremio-search" placeholder="Pesquisar filme ou série...">
+            
+            <div id="filtros-generos" class="filtros-container">
+                <button class="btn-filtro ativo" onclick="carregarPorGenero('movie', 'top', this)">🔥 Populares (Filmes)</button>
+                <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Action', this)">💥 Ação</button>
+                <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Comedy', this)">😂 Comédia</button>
+                <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Horror', this)">👻 Terror</button>
+                <button class="btn-filtro" onclick="carregarPorGenero('series', 'top', this)">📺 Séries</button>
+            </div>
+
+            <div id="stremio-resultados" class="grid-container"></div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button id="btn-carregar-mais" class="btn-load-more" onclick="carregarMais()">Carregar Mais</button>
+            </div>
+        </section>
+
+        <!-- Formulário de Cadastro -->
+        <section class="add-form">
+            <h2>Adicionar Título ao Catálogo</h2>
+            <form id="movie-form">
+                <input type="hidden" id="capa_url">
+                
+                <div class="form-row">
+                    <input type="text" id="titulo" placeholder="Nome do filme/série" required>
+                    <input type="text" id="genero" placeholder="Gênero" required>
+                    <input type="number" id="ano" placeholder="Ano" required>
+                </div>
+                
+                <div class="form-row">
+                    <select id="tipo">
+                        <option value="Filme">Filme</option>
+                        <option value="Série">Série</option>
+                    </select>
+                    <select id="adicionado_por">
+                        <!-- Preenchido via JS -->
+                    </select>
+                    <select id="status">
+                        <option value="Quero assistir">Quero assistir</option>
+                        <option value="Assistido">Já assisti (Assistido)</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <select id="assistido_por">
+                        <option value="Ninguém">Quem assistiu? (Se aplicável)</option>
+                        <!-- Preenchido via JS -->
+                    </select>
+                    <select id="indicar_para">
+                        <option value="Ninguém">Indicar para alguém?</option>
+                        <!-- Preenchido via JS -->
+                    </select>
+                    <input type="number" id="nota" placeholder="Nota (0 a 10)" min="0" max="10">
+                </div>
+
+                <div class="form-row">
+                    <input type="text" id="comentario" placeholder="Comentário (opcional)" style="flex: 1;">
+                    <button type="submit">Adicionar ao Catálogo</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Catálogo -->
+        <section id="catalogo">
+            <div class="catalogo-header">
+                <h2 id="titulo-catalogo">Meu Catálogo</h2>
+                <button id="btn-aleatorio" class="btn-random">🎲 Sortear para assistir</button>
+            </div>
+            <div id="lista-filmes" class="grid-container"></div>
+        </section>
+    </main>
 
     <script src="app.js"></script>
 </body>
