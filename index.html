@@ -13,6 +13,13 @@
         <p>Seu catálogo particular de filmes e séries</p>
     </header>
 
+    <!-- NOVO: Abas de Usuários -->
+    <nav class="abas-usuarios">
+        <button class="btn-aba" onclick="mudarAba('Diego', this)">👤 Diego</button>
+        <button class="btn-aba ativo" onclick="mudarAba('Diego e Tais', this)">👩‍❤️‍👨 Diego e Tais</button>
+        <button class="btn-aba" onclick="mudarAba('Tais', this)">👩 Tais</button>
+    </nav>
+
     <main>
         <section class="add-form search-section">
             <h2>🍿 Descubra e Escolha</h2>
@@ -26,7 +33,6 @@
                 <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Comedy', this)">😂 Comédia</button>
                 <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Horror', this)">👻 Terror</button>
                 <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Romance', this)">❤️ Romance</button>
-                <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Sci-Fi', this)">🚀 Ficção</button>
                 <button class="btn-filtro" onclick="carregarPorGenero('series', 'top', this)">📺 Populares (Séries)</button>
             </div>
 
@@ -50,11 +56,29 @@
                     <option value="Filme">Filme</option>
                     <option value="Série">Série</option>
                 </select>
+
+                <select id="adicionado_por">
+                    <option value="Diego e Tais">Adicionado por: Nós dois</option>
+                    <option value="Diego">Adicionado por: Diego</option>
+                    <option value="Tais">Adicionado por: Tais</option>
+                </select>
                 
                 <select id="status">
                     <option value="Quero assistir">Quero assistir</option>
-                    <option value="Assistindo">Assistindo</option>
-                    <option value="Já assisti">Já assisti</option>
+                    <option value="Assistido">Assistido</option>
+                </select>
+
+                <select id="assistido_por">
+                    <option value="Ninguém">Assistido por: Ninguém</option>
+                    <option value="Diego">Assistido por: Diego</option>
+                    <option value="Tais">Assistido por: Tais</option>
+                    <option value="Ambos">Assistido por: Nós dois</option>
+                </select>
+
+                <select id="indicar_para">
+                    <option value="Ninguém">Indicar para: Ninguém</option>
+                    <option value="Diego">Indicar para: Diego</option>
+                    <option value="Tais">Indicar para: Tais</option>
                 </select>
 
                 <input type="number" id="nota" placeholder="Nota (0 a 10)" min="0" max="10">
@@ -66,8 +90,14 @@
 
         <section id="catalogo">
             <div class="catalogo-header">
-                <h2>Meu Catálogo</h2>
-                <button id="btn-aleatorio" class="btn-random">🎲 Sortear para assistir</button>
+                <h2>Catálogo</h2>
+                <!-- NOVO: Filtro de Status -->
+                <div class="filtros-status">
+                    <button class="btn-status ativo" onclick="mudarStatus('Todos', this)">Todos</button>
+                    <button class="btn-status" onclick="mudarStatus('Quero assistir', this)">⏳ Quero Assistir</button>
+                    <button class="btn-status" onclick="mudarStatus('Assistido', this)">✅ Assistidos</button>
+                </div>
+                <button id="btn-aleatorio" class="btn-random">🎲 Sortear</button>
             </div>
             <div id="lista-filmes" class="grid-container"></div>
         </section>
