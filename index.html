@@ -13,49 +13,61 @@
         <p>Seu catálogo particular de filmes e séries</p>
     </header>
 
+    <!-- Navegação Principal -->
+    <nav class="menu-principal">
+        <button id="btn-nav-discover" class="btn-nav ativo" onclick="mudarPagina('discover')">🔍 Descobrir</button>
+        <button id="btn-nav-catalog" class="btn-nav" onclick="mudarPagina('catalog')">🎞️ Meu Catálogo</button>
+    </nav>
+
+    <!-- Abas de Perfis (Visível em ambas as páginas) -->
     <nav class="abas-usuarios">
         <div id="lista-abas" class="abas-container"></div>
         <button class="btn-criar-aba" onclick="criarNovoPerfil()" title="Criar nova aba">+</button>
     </nav>
 
-    <div class="filtros-status-topo">
-        <button class="btn-status ativo" onclick="mudarStatus('Todos', this)">📚 Todos</button>
-        <button class="btn-status" onclick="mudarStatus('Quero assistir', this)">⏳ Quero Assistir</button>
-        <button class="btn-status" onclick="mudarStatus('Assistido', this)">✅ Assistidos</button>
-    </div>
-
     <main>
-        <section class="add-form search-section">
-            <h2>🍿 Descubra e Escolha</h2>
-            <p class="subtitle">Clique em um filme para abrir as opções:</p>
-            
-            <input type="text" id="stremio-search" placeholder="Pesquisar filme ou série...">
-            
-            <div id="filtros-generos" class="filtros-container">
-                <button class="btn-filtro ativo" onclick="carregarPorGenero('movie', 'top', this)">🔥 Populares</button>
-                <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Action', this)">💥 Ação</button>
-                <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Comedy', this)">😂 Comédia</button>
-                <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Horror', this)">👻 Terror</button>
-                <button class="btn-filtro" onclick="carregarPorGenero('series', 'top', this)">📺 Séries</button>
-            </div>
+        <!-- PÁGINA: DESCOBRIR (Stremio) -->
+        <section id="page-discover" class="page-section">
+            <div class="add-form search-section">
+                <h2>🍿 Descubra e Escolha</h2>
+                <p class="subtitle">Clique em um filme para adicionar ao seu catálogo:</p>
+                
+                <input type="text" id="stremio-search" placeholder="Pesquisar filme ou série...">
+                
+                <div id="filtros-generos" class="filtros-container">
+                    <button class="btn-filtro ativo" onclick="carregarPorGenero('movie', 'top', this)">🔥 Populares</button>
+                    <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Action', this)">💥 Ação</button>
+                    <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Comedy', this)">😂 Comédia</button>
+                    <button class="btn-filtro" onclick="carregarPorGenero('movie', 'Horror', this)">👻 Terror</button>
+                    <button class="btn-filtro" onclick="carregarPorGenero('series', 'top', this)">📺 Séries</button>
+                </div>
 
-            <div id="stremio-resultados" class="grid-container"></div>
-            
-            <div style="text-align: center; margin-top: 20px;">
-                <button id="btn-carregar-mais" class="btn-load-more" onclick="carregarMais()">Carregar Mais</button>
+                <div id="stremio-resultados" class="grid-container"></div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button id="btn-carregar-mais" class="btn-load-more" onclick="carregarMais()">Carregar Mais</button>
+                </div>
             </div>
         </section>
 
-        <section id="catalogo">
+        <!-- PÁGINA: MEU CATÁLOGO -->
+        <section id="page-catalog" class="page-section" style="display: none;">
             <div class="catalogo-header">
-                <h2 id="titulo-catalogo">Meu Catálogo</h2>
+                <h2 id="titulo-catalogo">Meu Catálogo - Diego e Tais</h2>
                 <button id="btn-aleatorio" class="btn-random">🎲 Sortear para assistir</button>
             </div>
+            
+            <div class="filtros-status-topo">
+                <button class="btn-status ativo" onclick="mudarStatus('Todos', this)">📚 Todos</button>
+                <button class="btn-status" onclick="mudarStatus('Quero assistir', this)">⏳ Quero Assistir</button>
+                <button class="btn-status" onclick="mudarStatus('Assistido', this)">✅ Assistidos</button>
+            </div>
+
             <div id="lista-filmes" class="grid-container"></div>
         </section>
     </main>
 
-    <!-- MODAL DE AÇÕES DO FILME -->
+    <!-- MODAL DE AÇÕES DO FILME (Adicionar ou Editar) -->
     <div id="modal-filme" class="modal-overlay" style="display: none;">
         <div class="modal-content">
             <button class="btn-fechar-modal" onclick="fecharModal()">X</button>
@@ -66,6 +78,7 @@
                     <p id="modal-detalhes">Ano • Gênero</p>
                     
                     <form id="form-modal" onsubmit="salvarFilme(event)">
+                        <input type="hidden" id="modal-filme_id"> <!-- Usado para edição -->
                         <input type="hidden" id="modal-capa_url">
                         <input type="hidden" id="modal-tipo">
 
@@ -77,7 +90,7 @@
                             </select>
                         </div>
 
-                        <div class="form-group">
+                        <div class="form-group" id="group-adicionado_por">
                             <label>Adicionar na aba de:</label>
                             <select id="modal-adicionado_por" required>
                                 <!-- Preenchido via JS -->
@@ -94,7 +107,7 @@
 
                         <div class="form-group">
                             <label>Indicar para alguém? (Opcional)</label>
-                            <select id="modal-indicar_para">
+                            <select id="modal-indicar_para" onchange="atualizarCamposModal()">
                                 <option value="Ninguém">Ninguém</option>
                                 <!-- Preenchido via JS -->
                             </select>
@@ -105,7 +118,10 @@
                             <input type="text" id="modal-recomendacao" placeholder="Ex: Você vai adorar esse filme!">
                         </div>
 
-                        <button type="submit" class="btn-salvar-modal">Salvar no Catálogo</button>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button type="submit" class="btn-salvar-modal" style="flex: 1;">Salvar</button>
+                            <button type="button" id="btn-excluir-modal" class="btn-excluir-modal" style="display: none;" onclick="excluirFilmeDoModal()">Excluir</button>
+                        </div>
                     </form>
                 </div>
             </div>
