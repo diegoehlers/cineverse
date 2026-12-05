@@ -8,19 +8,11 @@ let filmesCache = [];
 let timeoutBusca;
 let estadoVitrine = { tipo: 'movie', genero: 'top', skip: 0, carregando: false };
 
-// Carrega perfis de forma segura
-let perfis = ['Diego', 'Diego e Tais', 'Tais'];
-try {
-    const saved = localStorage.getItem('cineverse_perfis');
-    if (saved) perfis = JSON.parse(saved);
-} catch (e) {
-    console.warn("Erro ao ler localStorage, usando padrão.", e);
-}
+let perfis = JSON.parse(localStorage.getItem('cineverse_perfis')) || ['Diego', 'Diego e Tais', 'Tais'];
 
+// --- CONTROLE DE ABAS E FILTROS ---
 function atualizarPerfisUI() {
     const containerAbas = document.getElementById('lista-abas');
-    if (!containerAbas) return; // Previne erro se o HTML estiver errado
-    
     containerAbas.innerHTML = '';
     
     perfis.forEach(perfil => {
@@ -31,19 +23,14 @@ function atualizarPerfisUI() {
         containerAbas.appendChild(btn);
     });
 
-    const selectAdicionado = document.getElementById('adicionado_por');
-    const selectAssistido = document.getElementById('assistido_por');
-    const selectIndicar = document.getElementById('indicar_para');
+    // Preenche os selects do MODAL
+    const selectAdicionado = document.getElementById('modal-adicionado_por');
+    const selectAssistido = document.getElementById('modal-assistido_por');
+    const selectIndicar = document.getElementById('modal-indicar_para');
 
-    if (selectAdicionado) {
-        selectAdicionado.innerHTML = perfis.map(p => `<option value="${p}">${p}</option>`).join('');
-    }
-    if (selectAssistido) {
-        selectAssistido.innerHTML = '<option value="Ninguém">Quem assistiu? (Se aplicável)</option>' + perfis.map(p => `<option value="${p}">${p}</option>`).join('');
-    }
-    if (selectIndicar) {
-        selectIndicar.innerHTML = '<option value="Ninguém">Indicar para alguém?</option>' + perfis.map(p => `<option value="${p}">${p}</option>`).join('');
-    }
+    if(selectAdicionado) selectAdicionado.innerHTML = perfis.map(p => `<option value="${p}">${p}</option>`).join('');
+    if(selectAssistido) selectAssistido.innerHTML = '<option value="Ninguém">Selecione...</option>' + perfis.map(p => `<option value="${p}">${p}</option>`).join('');
+    if(selectIndicar) selectIndicar.innerHTML = '<option value="Ninguém">Ninguém</option>' + perfis.map(p => `<option value="${p}">${p}</option>`).join('');
 }
 
 window.mudarAba = function(perfil) {
@@ -69,29 +56,23 @@ window.mudarStatus = function(status, botao) {
     renderizarFilmes();
 }
 
+// --- RENDERIZAR CATÁLOGO ---
 async function carregarFilmes() {
-    try {
-        const { data, error } = await supabaseClient.from('filmes').select('*').order('criado_em', { ascending: false });
-        if (error) {
-            console.error(error);
-            alert("Erro ao buscar dados do Supabase. Você rodou o SQL para adicionar as novas colunas? Detalhes: " + error.message);
-            return;
-        }
-        filmesCache = data;
-        renderizarFilmes();
-    } catch (e) {
-        console.error(e);
-        alert("Erro de conexão com o banco de dados.");
+    const { data, error } = await supabaseClient.from('filmes').select('*').order('criado_em', { ascending: false });
+    if (error) { 
+        console.error(error); 
+        alert("Erro ao carregar banco de dados. Verifique se rodou o SQL com as novas colunas."); 
+        return; 
     }
+    filmesCache = data;
+    renderizarFilmes();
 }
 
 function renderizarFilmes() {
     const listaFilmes = document.getElementById('lista-filmes');
-    if (!listaFilmes) return;
     listaFilmes.innerHTML = '';
     
     let filtrados = filmesCache.filter(filme => {
-        // Se a coluna não existir, assume valor padrão
         let addPor = filme.adicionado_por || 'Diego e Tais';
         let indPara = filme.indicado_para || 'Ninguém';
         
@@ -108,25 +89,22 @@ function renderizarFilmes() {
     }
 
     filtrados.forEach(filme => {
-        const capa = filme.capa_url ? filme.capa_url : 'https://via.placeholder.com/300x450/1f1f1f/ffffff?text=Sem+Capa';
-        const estrela = filme.favorito ? '⭐' : '☆';
-        const nota = filme.nota > 0 ? `<span class="nota-badge">★ ${filme.nota}/10</span>` : '';
+        const capa = filme.capa_url || 'https://via.placeholder.com/300x450/1f1f1f/ffffff?text=Sem+Capa';
         
         let infoExtra = `<span class="badge">${filme.status}</span>`;
-        if (filme.status === 'Assistido' && filme.assistido_por && filme.assistido_por !== 'Ninguém') {
+        if (filme.status === 'Assistido' && filme.assistido_por !== 'Ninguém') {
             infoExtra = `<span class="badge" style="background-color:#fff; color:#000;">✅ Por: ${filme.assistido_por}</span>`;
         }
 
         let bannerIndicacao = '';
-        if (filme.indicado_para === abaAtiva && filme.indicado_por && filme.indicado_por !== 'Ninguém') {
-            bannerIndicacao = `<div class="indicacao-badge">💡 Indicado por ${filme.indicado_por}</div>`;
+        if (filme.indicado_para === abaAtiva && filme.indicado_por !== 'Ninguém') {
+            bannerIndicacao = `<div class="indicacao-badge">💡 Indicado por ${filme.indicado_por}<br><small>"${filme.recomendacao || ''}"</small></div>`;
         }
 
         const card = document.createElement('div');
         card.className = 'card-filme';
         card.innerHTML = `
             ${bannerIndicacao}
-            <button class="btn-favorito" onclick="toggleFavorito(${filme.id}, ${filme.favorito})">${estrela}</button>
             <img src="${capa}" alt="${filme.titulo}">
             <div class="card-info">
                 <div>
@@ -134,7 +112,7 @@ function renderizarFilmes() {
                     <p>${filme.genero} • ${filme.ano} • ${filme.tipo}</p>
                 </div>
                 <div style="margin-top: 10px;">
-                    <div style="margin-bottom: 5px;">${nota} ${infoExtra}</div>
+                    <div style="margin-bottom: 5px;">${infoExtra}</div>
                     <button class="btn-excluir" onclick="excluirFilme(${filme.id})">Excluir</button>
                 </div>
             </div>
@@ -143,21 +121,59 @@ function renderizarFilmes() {
     });
 }
 
-document.getElementById('movie-form').addEventListener('submit', async (e) => {
+async function excluirFilme(id) {
+    if (!confirm('Tem certeza que deseja excluir?')) return;
+    await supabaseClient.from('filmes').delete().eq('id', id);
+    carregarFilmes();
+}
+
+// --- MODAL DE AÇÕES ---
+window.abrirModal = function(item) {
+    document.getElementById('modal-filme').style.display = 'flex';
+    document.getElementById('modal-titulo').innerText = item.name;
+    document.getElementById('modal-detalhes').innerText = `${item.releaseInfo || 'Ano N/A'} • ${item.type === 'movie' ? 'Filme' : 'Série'}`;
+    document.getElementById('modal-img').src = item.poster || '';
+    
+    document.getElementById('modal-capa_url').value = item.poster || '';
+    document.getElementById('modal-tipo').value = item.type === 'movie' ? 'Filme' : 'Série';
+    
+    // Reseta o form
+    document.getElementById('modal-status').value = 'Quero assistir';
+    document.getElementById('modal-indicar_para').value = 'Ninguém';
+    document.getElementById('modal-recomendacao').value = '';
+    document.getElementById('modal-adicionado_por').value = abaAtiva;
+    
+    atualizarCamposModal();
+}
+
+window.fecharModal = function() {
+    document.getElementById('modal-filme').style.display = 'none';
+}
+
+window.atualizarCamposModal = function() {
+    const status = document.getElementById('modal-status').value;
+    const indicarPara = document.getElementById('modal-indicar_para').value;
+    
+    // Mostra campo "Quem assistiu?" se o status for Assistido
+    document.getElementById('group-assistido_por').style.display = status === 'Assistido' ? 'flex' : 'none';
+    
+    // Mostra campo de recomendação se estiver indicando para alguém
+    document.getElementById('group-recomendacao').style.display = indicarPara !== 'Ninguém' ? 'flex' : 'none';
+}
+
+document.getElementById('modal-indicar_para').addEventListener('change', atualizarCamposModal);
+
+window.salvarFilme = async function(e) {
     e.preventDefault();
     
-    const titulo = document.getElementById('titulo').value;
-    const genero = document.getElementById('genero').value;
-    const ano = parseInt(document.getElementById('ano').value);
-    const tipo = document.getElementById('tipo').value;
-    const capa_url = document.getElementById('capa_url').value;
-    const nota = parseInt(document.getElementById('nota').value) || 0;
-    const comentario = document.getElementById('comentario').value;
-    
-    const adicionado_por = document.getElementById('adicionado_por').value;
-    const status = document.getElementById('status').value;
-    let assistido_por = document.getElementById('assistido_por').value;
-    const indicar_para = document.getElementById('indicar_para').value;
+    const titulo = document.getElementById('modal-titulo').innerText;
+    const capa_url = document.getElementById('modal-capa_url').value;
+    const tipo = document.getElementById('modal-tipo').value;
+    const status = document.getElementById('modal-status').value;
+    const adicionado_por = document.getElementById('modal-adicionado_por').value;
+    let assistido_por = document.getElementById('modal-assistido_por').value;
+    const indicar_para = document.getElementById('modal-indicar_para').value;
+    const recomendacao = document.getElementById('modal-recomendacao').value;
 
     if (status === 'Assistido' && assistido_por === 'Ninguém') {
         assistido_por = adicionado_por;
@@ -169,44 +185,23 @@ document.getElementById('movie-form').addEventListener('submit', async (e) => {
         if (indicado_por === indicar_para) indicado_por = 'Ninguém'; 
     }
 
+    // Pega ano e genero da string de detalhes (simplificado)
+    const detalhes = document.getElementById('modal-detalhes').innerText.split(' • ');
+    const ano = parseInt(detalhes[0]) || 2024;
+
     const { error } = await supabaseClient.from('filmes').insert([{ 
-        titulo, genero, ano, tipo, capa_url, nota, comentario, 
-        adicionado_por, status, assistido_por, indicado_por, indicado_para: indicar_para 
+        titulo, genero: 'Não informado', ano, tipo, capa_url, 
+        adicionado_por, status, assistido_por, indicado_por, indicado_para: indicar_para, recomendacao 
     }]);
     
     if (error) {
         alert('Erro ao adicionar: ' + error.message);
     } else {
-        e.target.reset();
-        document.getElementById('capa_url').value = '';
+        alert('Filme adicionado com sucesso!');
+        fecharModal();
         carregarFilmes();
     }
-});
-
-async function excluirFilme(id) {
-    if (!confirm('Tem certeza que deseja excluir?')) return;
-    await supabaseClient.from('filmes').delete().eq('id', id);
-    carregarFilmes();
 }
-
-async function toggleFavorito(id, statusAtual) {
-    await supabaseClient.from('filmes').update({ favorito: !statusAtual }).eq('id', id);
-    carregarFilmes();
-}
-
-document.getElementById('btn-aleatorio').addEventListener('click', () => {
-    let paraAssistir = filmesCache.filter(f => {
-        let addPor = f.adicionado_por || 'Diego e Tais';
-        let indPara = f.indicado_para || 'Ninguém';
-        return (addPor === abaAtiva || indPara === abaAtiva) && f.status === 'Quero assistir';
-    });
-    if (paraAssistir.length === 0) {
-        alert('Nenhum filme na lista "Quero assistir" desta aba!');
-        return;
-    }
-    const sorteado = paraAssistir[Math.floor(Math.random() * paraAssistir.length)];
-    alert(`🎬 O escolhido da vez foi:\n\n${sorteado.titulo} (${sorteado.ano})\nGênero: ${sorteado.genero}`);
-});
 
 // --- LÓGICA DO STREMIO ---
 const stremioInput = document.getElementById('stremio-search');
@@ -215,7 +210,6 @@ const btnCarregarMais = document.getElementById('btn-carregar-mais');
 const filtrosGeneros = document.getElementById('filtros-generos');
 
 function renderizarCards(lista, append = false) {
-    if (!stremioResultados) return;
     if (!append) stremioResultados.innerHTML = '';
     if (lista.length === 0 && !append) {
         stremioResultados.innerHTML = '<p style="color:#e50914">Nenhum resultado encontrado.</p>';
@@ -229,13 +223,14 @@ function renderizarCards(lista, append = false) {
             <h3>${item.name}</h3>
             <p>${item.releaseInfo || 'N/A'} • ${item.type === 'movie' ? 'Filme' : 'Série'}</p>
         `;
-        div.onclick = () => selecionarItemStremio(item);
+        // AO CLICAR, ABRE O MODAL
+        div.onclick = () => abrirModal(item);
         stremioResultados.appendChild(div);
     });
 }
 
 async function buscarCinemeta(append = false) {
-    if (estadoVitrine.carregando || !btnCarregarMais) return;
+    if (estadoVitrine.carregando) return;
     estadoVitrine.carregando = true;
     btnCarregarMais.disabled = true;
     btnCarregarMais.innerText = 'Carregando...';
@@ -262,7 +257,6 @@ async function buscarCinemeta(append = false) {
         }
     } catch (erro) {
         console.error(erro);
-        stremioResultados.innerHTML = '<p style="color:#e50914">Erro ao carregar filmes.</p>';
     } finally {
         estadoVitrine.carregando = false;
         btnCarregarMais.disabled = false;
@@ -271,7 +265,6 @@ async function buscarCinemeta(append = false) {
 }
 
 window.carregarPorGenero = function(tipo, genero, botaoClicado) {
-    if(!document.querySelectorAll('.btn-filtro')) return;
     document.querySelectorAll('.btn-filtro').forEach(btn => btn.classList.remove('ativo'));
     botaoClicado.classList.add('ativo');
     stremioInput.value = '';
@@ -288,22 +281,20 @@ window.carregarMais = function() {
     buscarCinemeta(true);
 };
 
-if (stremioInput) {
-    stremioInput.addEventListener('input', (e) => {
-        clearTimeout(timeoutBusca);
-        const query = e.target.value.trim();
-        if (query.length === 0) {
-            filtrosGeneros.style.display = 'flex';
-            const botaoAtivo = document.querySelector('.btn-filtro.ativo');
-            carregarPorGenero(estadoVitrine.tipo, estadoVitrine.genero, botaoAtivo);
-            return;
-        }
-        if (query.length < 3) return;
-        filtrosGeneros.style.display = 'none';
-        btnCarregarMais.style.display = 'none';
-        timeoutBusca = setTimeout(() => buscarPorTexto(query), 600);
-    });
-}
+stremioInput.addEventListener('input', (e) => {
+    clearTimeout(timeoutBusca);
+    const query = e.target.value.trim();
+    if (query.length === 0) {
+        filtrosGeneros.style.display = 'flex';
+        const botaoAtivo = document.querySelector('.btn-filtro.ativo');
+        carregarPorGenero(estadoVitrine.tipo, estadoVitrine.genero, botaoAtivo);
+        return;
+    }
+    if (query.length < 3) return;
+    filtrosGeneros.style.display = 'none';
+    btnCarregarMais.style.display = 'none';
+    timeoutBusca = setTimeout(() => buscarPorTexto(query), 600);
+});
 
 async function buscarPorTexto(query) {
     stremioResultados.innerHTML = '<p style="color:white">Buscando...</p>';
@@ -319,32 +310,22 @@ async function buscarPorTexto(query) {
         renderizarCards(resultados.filter(r => r.poster).slice(0, 40), false);
     } catch (erro) {
         console.error(erro);
-        stremioResultados.innerHTML = '<p style="color:#e50914">Erro na busca.</p>';
     }
 }
 
-async function selecionarItemStremio(item) {
-    const urlMeta = `https://v3-cinemeta.strem.io/meta/${item.type}/${item.id}.json`;
-    const textoOriginal = stremioResultados.innerHTML;
-    stremioResultados.innerHTML = '<p style="color:white">Buscando detalhes...</p>';
-
-    try {
-        const resposta = await fetch(urlMeta);
-        const dados = await resposta.json();
-        const meta = dados.meta;
-
-        document.getElementById('titulo').value = meta.name || item.name;
-        document.getElementById('ano').value = meta.releaseInfo ? meta.releaseInfo.substring(0, 4) : '';
-        document.getElementById('tipo').value = item.type === 'movie' ? 'Filme' : 'Série';
-        document.getElementById('capa_url').value = meta.poster || item.poster;
-        document.getElementById('genero').value = meta.genres ? meta.genres.join(', ') : '';
-        
-        stremioResultados.innerHTML = textoOriginal;
-        document.getElementById('titulo').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } catch (erro) {
-        stremioResultados.innerHTML = textoOriginal;
+document.getElementById('btn-aleatorio').addEventListener('click', () => {
+    let paraAssistir = filmesCache.filter(f => {
+        let addPor = f.adicionado_por || 'Diego e Tais';
+        let indPara = f.indicado_para || 'Ninguém';
+        return (addPor === abaAtiva || indPara === abaAtiva) && f.status === 'Quero assistir';
+    });
+    if (paraAssistir.length === 0) {
+        alert('Nenhum filme na lista "Quero assistir" desta aba!');
+        return;
     }
-}
+    const sorteado = paraAssistir[Math.floor(Math.random() * paraAssistir.length)];
+    alert(`🎬 O escolhido da vez foi:\n\n${sorteado.titulo} (${sorteado.ano})`);
+});
 
 // Inicialização
 atualizarPerfisUI();
