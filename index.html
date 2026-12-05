@@ -13,15 +13,11 @@
         <p>Seu catálogo particular de filmes e séries</p>
     </header>
 
-    <!-- Abas de Perfis (Topo) -->
     <nav class="abas-usuarios">
-        <div id="lista-abas" class="abas-container">
-            <!-- As abas serão geradas pelo JavaScript -->
-        </div>
+        <div id="lista-abas" class="abas-container"></div>
         <button class="btn-criar-aba" onclick="criarNovoPerfil()" title="Criar nova aba">+</button>
     </nav>
 
-    <!-- Filtros de Status (Abaixo das abas) -->
     <div class="filtros-status-topo">
         <button class="btn-status ativo" onclick="mudarStatus('Todos', this)">📚 Todos</button>
         <button class="btn-status" onclick="mudarStatus('Quero assistir', this)">⏳ Quero Assistir</button>
@@ -29,10 +25,9 @@
     </div>
 
     <main>
-        <!-- Área de Busca -->
         <section class="add-form search-section">
             <h2>🍿 Descubra e Escolha</h2>
-            <p class="subtitle">Navegue por gêneros ou pesquise pelo nome:</p>
+            <p class="subtitle">Clique em um filme para abrir as opções:</p>
             
             <input type="text" id="stremio-search" placeholder="Pesquisar filme ou série...">
             
@@ -51,52 +46,6 @@
             </div>
         </section>
 
-        <!-- Formulário de Cadastro -->
-        <section class="add-form">
-            <h2>Adicionar Título ao Catálogo</h2>
-            <form id="movie-form">
-                <input type="hidden" id="capa_url">
-                
-                <div class="form-row">
-                    <input type="text" id="titulo" placeholder="Nome do filme/série" required>
-                    <input type="text" id="genero" placeholder="Gênero" required>
-                    <input type="number" id="ano" placeholder="Ano" required>
-                </div>
-                
-                <div class="form-row">
-                    <select id="tipo">
-                        <option value="Filme">Filme</option>
-                        <option value="Série">Série</option>
-                    </select>
-                    <select id="adicionado_por">
-                        <!-- Preenchido via JS -->
-                    </select>
-                    <select id="status">
-                        <option value="Quero assistir">Quero assistir</option>
-                        <option value="Assistido">Já assisti (Assistido)</option>
-                    </select>
-                </div>
-
-                <div class="form-row">
-                    <select id="assistido_por">
-                        <option value="Ninguém">Quem assistiu? (Se aplicável)</option>
-                        <!-- Preenchido via JS -->
-                    </select>
-                    <select id="indicar_para">
-                        <option value="Ninguém">Indicar para alguém?</option>
-                        <!-- Preenchido via JS -->
-                    </select>
-                    <input type="number" id="nota" placeholder="Nota (0 a 10)" min="0" max="10">
-                </div>
-
-                <div class="form-row">
-                    <input type="text" id="comentario" placeholder="Comentário (opcional)" style="flex: 1;">
-                    <button type="submit">Adicionar ao Catálogo</button>
-                </div>
-            </form>
-        </section>
-
-        <!-- Catálogo -->
         <section id="catalogo">
             <div class="catalogo-header">
                 <h2 id="titulo-catalogo">Meu Catálogo</h2>
@@ -105,6 +54,63 @@
             <div id="lista-filmes" class="grid-container"></div>
         </section>
     </main>
+
+    <!-- MODAL DE AÇÕES DO FILME -->
+    <div id="modal-filme" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <button class="btn-fechar-modal" onclick="fecharModal()">X</button>
+            <div class="modal-body">
+                <img id="modal-img" src="" alt="Capa">
+                <div class="modal-info">
+                    <h2 id="modal-titulo">Título do Filme</h2>
+                    <p id="modal-detalhes">Ano • Gênero</p>
+                    
+                    <form id="form-modal" onsubmit="salvarFilme(event)">
+                        <input type="hidden" id="modal-capa_url">
+                        <input type="hidden" id="modal-tipo">
+
+                        <div class="form-group">
+                            <label>Status:</label>
+                            <select id="modal-status" onchange="atualizarCamposModal()" required>
+                                <option value="Quero assistir">⏳ Quero Assistir</option>
+                                <option value="Assistido">✅ Já Assisti (Assistido)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Adicionar na aba de:</label>
+                            <select id="modal-adicionado_por" required>
+                                <!-- Preenchido via JS -->
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="group-assistido_por" style="display: none;">
+                            <label>Quem assistiu?</label>
+                            <select id="modal-assistido_por">
+                                <option value="Ninguém">Selecione...</option>
+                                <!-- Preenchido via JS -->
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Indicar para alguém? (Opcional)</label>
+                            <select id="modal-indicar_para">
+                                <option value="Ninguém">Ninguém</option>
+                                <!-- Preenchido via JS -->
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="group-recomendacao" style="display: none;">
+                            <label>Deixe uma recomendação:</label>
+                            <input type="text" id="modal-recomendacao" placeholder="Ex: Você vai adorar esse filme!">
+                        </div>
+
+                        <button type="submit" class="btn-salvar-modal">Salvar no Catálogo</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="app.js"></script>
 </body>
